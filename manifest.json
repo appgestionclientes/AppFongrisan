@@ -1,0 +1,59 @@
+{
+  "name": "Fongrisan",
+  "short_name": "Fongrisan",
+  "description": "Gestiona clientes, partes de trabajo y mantenimientos desde un solo lugar.",
+  "lang": "es",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "start_url": "/AppFongrisan/",
+  "scope": "/AppFongrisan/",
+  "id": "fongrisan-app",
+  "theme_color": "#000000",
+  "background_color": "#000000",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "/AppFongrisan/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Fongrisan"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/AppFongrisan/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/AppFongrisan/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/AppFongrisan/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/AppFongrisan/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
