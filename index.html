@@ -11088,7 +11088,7 @@ const renderAdministracion=async()=>{
     <div class="det-row"><div class="det-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="det-label">Nombre</div><div class="det-val">${gData?.nombre||'–'}</div></div></div>
     <div class="det-row"><div class="det-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="det-label">Administrador</div><div class="det-val">${gData?.adminNombre||'–'}</div></div></div>
     <div class="det-row"><div class="det-ico">👥</div><div><div class="det-label">Miembros</div><div class="det-val">${miembros.length}</div></div></div>
-    <button class="btn btn-s" style="margin-top:12px" onclick="abrirEditarGrupo()">✏️ Editar portada</button>
+    <button class="btn btn-s" style="margin-top:12px" onclick="abrirEditarGrupo()">✏️ Editar nombre y portada</button>
   </div>
   <div class="fsec">
     <div class="fsec-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg> Copia de seguridad</div>
@@ -20920,11 +20920,11 @@ window._rtAbrirFirma = (id, modo='contrato') => {
     <div class="rt-firma-top">
       <button class="rt-firma-x" onclick="_rtCerrarFirma()" aria-label="Cerrar">✕</button>
       <div><b>${modo==='instalacion'?'Instalación del equipo':'Firma del contrato'}</b><span>${_rtEsc(r.numero||'')} · ${_rtEsc(r.clienteNombre||'')}</span></div>
-      <div class="rt-pasos">${modo==='instalacion'?'<i id="rtPaso0">1</i><i id="rtPaso1">2</i><i id="rtPaso2">3</i>':'<i id="rtPaso1">1</i><i id="rtPaso2">2</i>'}</div>
+      <div class="rt-pasos">${modo==='instalacion'?'':'<i id="rtPaso1">1</i><i id="rtPaso2">2</i>'}</div>
     </div>
     <div class="rt-firma-scroll" id="rtFirmaScroll">
       <div class="rt-firma-panel" id="rtFirmaPanel"></div>
-      <div class="rt-doc-caja" id="rtDocCaja">
+      <div class="rt-doc-caja" id="rtDocCaja"${modo==='instalacion'?' style="display:none"':''}>
         <div class="rt-doc-tit">📄 ${modo==='instalacion'?'Anexo I y contrato':'Contrato completo'} <span>desliza para leerlo</span></div>
         <div class="rt-doc-vent" id="rtDocVent"><div class="rt-doc"><div class="rt-doc-escala" id="rtDocEscala"><iframe id="rtDocIfr" title="Contrato"></iframe></div></div></div>
       </div>
@@ -20971,15 +20971,16 @@ const _rtPintarPaso = () => {
   [0,1,2].forEach(i=>document.getElementById('rtPaso'+i)?.classList.toggle('on',_rtF.paso>=i));
   if(_rtF.paso===0){
     p.innerHTML=`
-      <div class="rt-paso-tit"><span>1</span> Datos de la instalación</div>
+      <div class="rt-paso-tit">🔧 Datos de la instalación</div>
+      <div class="rt-sub-gris" style="margin:-4px 0 12px">No hace falta volver a firmar: las firmas del contrato son las que valen. Al confirmar empiezan las cuotas.</div>
       <div class="rt-2">
         <div class="fgrp"><label>Fecha de instalación</label><input id="rtInsFecha" type="date" value="${_rtHoy()}"></div>
         <div class="fgrp"><label>Modelo</label><input id="rtInsModelo" value="${_rtEsc(r.modelo||'')}"></div>
       </div>
-      <div class="fgrp"><label>Número de serie</label><input id="rtInsSerie" value="${_rtEsc(r.serie||'')}"></div>
-      <div class="fgrp"><label>Observaciones de la instalación</label><textarea id="rtInsObs" rows="3">${_rtEsc(r.observaciones||'')}</textarea></div>
+      <div class="fgrp"><label>Número de serie <span class="lbl-opt">(opcional)</span></label><input id="rtInsSerie" value="${_rtEsc(r.serie||'')}" placeholder="Puedes añadirlo más tarde"></div>
+      <div class="fgrp"><label>Observaciones <span class="lbl-opt">(opcional)</span></label><textarea id="rtInsObs" rows="3">${_rtEsc(r.observaciones||'')}</textarea></div>
       <div class="fx-err" id="rtFirmaErr"></div>
-      <div class="rt-pad-btns"><button class="btn btn-p" onclick="_rtInstDatos()">Continuar a las firmas →</button></div>`;
+      <div class="rt-pad-btns"><button class="btn btn-s" onclick="_rtCerrarFirma()">Cancelar</button><button class="btn btn-p" onclick="_rtInstDatos()">✓ Confirmar instalación</button></div>`;
     return;
   }
   if(_rtF.paso===1){
@@ -21030,9 +21031,33 @@ window._rtInstDatos = () => {
   const e=document.getElementById('rtFirmaErr'), fallo=t=>{ e.textContent=t; e.style.display='block'; };
   if(!f) return fallo('Indica la fecha de instalación');
   if(!mo) return fallo('Indica el modelo del equipo');
-  if(!se) return fallo('Indica el número de serie');
   _rtF.inst={fechaInstalacion:f, modelo:mo, serie:se, observaciones:$('rtInsObs').value.trim()};
-  _rtF.paso=1; _rtPintarDoc(); _rtPintarPaso();
+  _rtGuardarInstalacion();
+};
+// Registra la instalación sin firmas nuevas (valen las del contrato)
+const _rtGuardarInstalacion = () => {
+  const r=_rtGet(_rtF.id); if(!r) return;
+  const upd={..._rtF.inst, estado:'activo',
+    mantenimientoProximo:_rtAddMeses(_rtF.inst.fechaInstalacion, r.mantenimientoMeses||12), mantenimientoHistorial:[], instaladoEn:serverTimestamp()};
+  updateDoc(doc(db,'grupos',CGID,'rentings',r.id),upd).catch(err=>console.warn('[renting] instalación',err));
+  Object.assign(r,upd,{instaladoEn:null});
+  _rtSyncHecho.clear(); _rtSincronizarCuotas();
+  _rtF.paso=3; _rtPintarDoc(); _rtPintarPaso(); _rtTrasCambio();
+  if(typeof _sndConfirm==='function') try{ _sndConfirm(); }catch(_){}
+  document.getElementById('rtFirmaScroll')?.scrollTo({top:0,behavior:'smooth'});
+};
+// Añadir o corregir modelo y n.º de serie después de instalar
+window._rtEditarEquipo = async (id) => {
+  const r=_rtGet(id); if(!r) return;
+  const res=await _fxDialogo({ico:'🔢', titulo:'Datos del equipo', sub:_rtEsc(r.clienteNombre||''),
+    cuerpo:`<div class="fgrp" style="text-align:left"><label>Modelo</label><input id="fxRtMod" value="${_rtEsc(r.modelo||'')}"></div>
+      <div class="fgrp" style="text-align:left;margin-bottom:0"><label>Número de serie</label><input id="fxRtSer" value="${_rtEsc(r.serie||'')}" autocomplete="off"></div>`,
+    botones:[{txt:'Cancelar',cls:'btn-s',valor:null},
+      {txt:'Guardar',cls:'btn-p',principal:true,valor:m=>({modelo:m.querySelector('#fxRtMod').value.trim(), serie:m.querySelector('#fxRtSer').value.trim()})}],
+    alAbrir:m=>m.querySelector(r.serie?'#fxRtMod':'#fxRtSer')?.focus()});
+  if(!res||typeof res!=='object') return;
+  updateDoc(doc(db,'grupos',CGID,'rentings',id),res).catch(err=>console.warn('[renting] equipo',err));
+  Object.assign(r,res); _rtTrasCambio(); _rtRenderFicha(id); toast('Datos del equipo guardados','o');
 };
 window._rtFirmarPaso = async () => {
   if(!_rtF?.pad) return;
@@ -21101,11 +21126,12 @@ const _rtRenderFicha = (id) => {
     ${r.estado==='borrador'?`<div class="rt-info">El contrato aún no está firmado. Las cuotas empiezan cuando se instale el equipo.</div>
       <div class="rt-acc-grid"><button class="btn btn-p" onclick="cerrarSBTotal();_rtAbrirFirma('${id}','contrato')">✍️ Firmar contrato</button>
       <button class="btn btn-s" onclick="abrirFormRenting('${id}')">✏️ Editar</button></div>`:''}
-    ${r.estado==='firmado'?`<div class="rt-info">Contrato firmado. Cuando instales el equipo, registra la instalación: se rellena el Anexo I, firmáis la conformidad y empiezan las cuotas.</div>
+    ${r.estado==='firmado'?`<div class="rt-info">Contrato firmado. Cuando instales el equipo, pulsa «Registrar instalación»: pones la fecha y el modelo (el n.º de serie es opcional) y empiezan las cuotas. No hay que volver a firmar.</div>
       <div class="rt-acc-grid"><button class="btn btn-p" onclick="_rtAbrirInstalacion('${id}')">🔧 Registrar instalación</button>
       <button class="btn btn-s" onclick="_rtFechaPrevista('${id}')">📅 Fecha prevista</button></div>`:''}
     ${r.estado==='activo'?`<div class="rt-acc-grid">
       <button class="btn btn-s" onclick="_rtMantenimientoHecho('${id}')">🧰 Mantenimiento hecho</button>
+      <button class="btn btn-s" onclick="_rtEditarEquipo('${id}')">🔢 ${r.serie?'Modelo y n.º de serie':'Añadir n.º de serie'}</button>
       <button class="btn btn-s rt-btn-baja" onclick="_rtBaja('${id}')">⛔ Dar de baja</button></div>`:''}
     ${r.estado==='firmado'?`<div class="rt-acc-grid"><button class="btn btn-s rt-btn-baja" onclick="_rtBaja('${id}')">⛔ Dar de baja (desistimiento)</button></div>`:''}
     ${r.estado==='baja'&&r.recogidaPendiente?`<div class="rt-acc-grid"><button class="btn btn-p" onclick="_rtRecogido('${id}')">📦 Equipo recogido</button></div>`:''}
