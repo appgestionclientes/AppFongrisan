@@ -1,5 +1,5 @@
-const CN       = 'fongrisan-v3';       // caché de datos/red
-const SHELL_CN = 'fongrisan-shell-v3'; // caché del app shell
+const CN       = 'fongrisan-v4';       // caché de datos/red
+const SHELL_CN = 'fongrisan-shell-v4'; // caché del app shell
 // IMPORTANTE: sube este número (v1, v2, v3...) en cada despliegue que
 // incluya cambios de verdad. El navegador solo se entera de que hay un
 // sw.js nuevo si el ARCHIVO cambia byte a byte; si solo tocas index.html
